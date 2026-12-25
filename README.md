@@ -1,1 +1,1 @@
-# Dindin-.
+# Dindin

@@ -43,6 +43,8 @@
     #menuPanel[hidden]{display:none}
     .x-col{display:flex;flex-direction:column;gap:8px}
     .x-col .x-btn{text-align:left}
+    #menuPanel{max-height:calc(100vh - 110px);overflow-y:auto}
+    .x-btn:disabled{opacity:.5}
     #menuPanel summary{margin-top:12px;font-weight:600;cursor:pointer}
     #menuPanel textarea,.x-text{width:100%;border-radius:12px;border:1px solid rgba(148,163,184,.45);background:transparent;padding:8px;margin:8px 0;font-size:14px}
     .x-text{flex:1;min-width:0;margin:0}
@@ -71,6 +73,12 @@
       <div id="menuPanel" hidden class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl">
       <div class="x-col"><button type="button" id="saveBackup" class="x-btn">💾 Salvar backup</button><button type="button" id="openBackup" class="x-btn">📂 Abrir backup</button></div>
       <input type="file" id="backupFile" accept=".txt,text/plain" aria-label="Arquivo de backup" hidden>
+      <details><summary>Frase secreta</summary>
+        <div class="x-tools"><input id="phrase" type="password" class="x-text" placeholder="Digite sua frase" aria-label="Frase secreta" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" id="showPhrase" class="x-btn" style="flex:0" aria-label="Mostrar ou esconder a frase">👁️</button></div>
+        <div class="x-col" style="margin-top:8px"><button type="button" id="openVault" class="x-btn x-main">Abrir meus gastos</button><button type="button" id="makeVault" class="x-btn">Embaralhar e copiar</button></div>
+        <textarea id="vaultBox" rows="3" readonly hidden aria-label="Texto embaralhado"></textarea>
+        <p id="vaultMsg" role="status" style="font-size:13px;margin-top:8px"></p>
+      </details>
       <details><summary>Meu código</summary>
         <textarea id="codeBox" rows="3" placeholder="Cole seu código aqui"></textarea>
         <div class="x-row"><button type="button" id="loadCode" class="x-btn x-main">Carregar código</button><button type="button" id="makeCode" class="x-btn">Gerar e copiar</button><button type="button" id="undoCode" class="x-btn">Desfazer</button></div>
@@ -485,6 +493,24 @@
       })) };
     }
 
+    // Cofre: AES-GCM com chave derivada da frase (PBKDF2). Formato: D1. + base64(sal 16 + iv 12 + dados)
+    const normPhrase = t => t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+    async function vaultKey(phrase, salt) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normPhrase(phrase)), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 1000000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function lockCode(code, phrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = new TextEncoder().encode(code.padEnd(Math.ceil(code.length / 1024) * 1024));
+      const enc = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await vaultKey(phrase, salt), data));
+      return 'D1.' + btoa(String.fromCharCode(...salt, ...iv, ...enc));
+    }
+    async function unlockCode(text, phrase) {
+      const raw = Uint8Array.from(atob(text.replace(/\s/g, '').slice(3)), c => c.charCodeAt(0));
+      const key = await vaultKey(phrase, raw.slice(0, 16));
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(16, 28) }, key, raw.slice(28)));
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       q('modeBtn').onclick = () => { editing = !editing; renderCategories(); updateUI(); };
       q('layoutBtn').onclick = () => {
@@ -526,6 +552,41 @@
         try { applyCode(await file.text()); showToast('Backup aberto!'); }
         catch (e) { showToast('Esse arquivo não é um backup.'); }
         q('backupFile').value = '';
+      };
+      const vaultMsg = t => { q('vaultMsg').textContent = t; };
+      const vaultBusy = on => { q('openVault').disabled = q('makeVault').disabled = on; };
+      q('showPhrase').onclick = () => { q('phrase').type = q('phrase').type === 'password' ? 'text' : 'password'; };
+      q('openVault').onclick = async () => {
+        const phrase = q('phrase').value;
+        if (!normPhrase(phrase)) return vaultMsg('Digite sua frase.');
+        vaultBusy(true); vaultMsg('Abrindo...');
+        try {
+          let text;
+          try {
+            const r = await fetch('cofre.txt', { cache: 'no-store' });
+            if (r.status === 404) return vaultMsg('Ainda não há gastos guardados aqui.');
+            if (!r.ok) throw new Error();
+            text = await r.text();
+          } catch (e) { return vaultMsg('Sem conexão. Tente de novo.'); }
+          let code;
+          try { code = await unlockCode(text, phrase); } catch (e) { return vaultMsg('Frase errada.'); }
+          applyCode(code);
+          q('phrase').value = ''; q('phrase').type = 'password'; vaultMsg('');
+          toggleMenu(false); showToast('Gastos abertos!');
+        } catch (e) { vaultMsg('Não consegui abrir os gastos.'); } finally { vaultBusy(false); }
+      };
+      q('makeVault').onclick = async () => {
+        const phrase = normPhrase(q('phrase').value), box = q('vaultBox');
+        box.hidden = true;
+        if (phrase.split(' ').length < 5 || phrase.length < 20) return vaultMsg('Use pelo menos 5 palavras (20 letras ou mais).');
+        if (!state.income && !state.categories.some(c => c.fields.some(f => f.value))) return vaultMsg('Abra seus gastos antes, está tudo zerado.');
+        vaultBusy(true); vaultMsg('Embaralhando...');
+        try {
+          box.value = await lockCode(toCode(), phrase);
+          box.hidden = false; box.select();
+          try { await navigator.clipboard.writeText(box.value); vaultMsg('Copiado! Não esqueça a frase.'); }
+          catch (e) { vaultMsg('Copie o texto acima. Não esqueça a frase.'); }
+        } catch (e) { vaultMsg('Não consegui embaralhar.'); } finally { vaultBusy(false); }
       };
       q('loadCode').onclick = () => {
         try {

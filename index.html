@@ -82,6 +82,8 @@
 
     <section id="extras" class="x-card">
       <div class="x-row"><button type="button" id="modeBtn" class="x-btn x-main"></button><button type="button" id="layoutBtn" class="x-btn"></button></div>
+      <div class="x-row" style="margin-top:8px"><button type="button" id="saveBackup" class="x-btn">💾 Salvar backup</button><button type="button" id="openBackup" class="x-btn">📂 Abrir backup</button></div>
+      <input type="file" id="backupFile" accept=".txt,text/plain" aria-label="Arquivo de backup" hidden>
       <details><summary>Meu código</summary>
         <textarea id="codeBox" rows="3" placeholder="Cole seu código aqui"></textarea>
         <div class="x-row"><button type="button" id="loadCode" class="x-btn x-main">Carregar código</button><button type="button" id="makeCode" class="x-btn">Gerar e copiar</button><button type="button" id="undoCode" class="x-btn">Desfazer</button></div>
@@ -486,11 +488,32 @@
         const manual = () => { q('codeMsg').textContent = 'Copie o código acima.'; };
         navigator.clipboard ? navigator.clipboard.writeText(box.value).then(done, manual) : manual();
       };
+      const applyCode = code => {
+        const next = fromCode(code);
+        localStorage.setItem(BACKUP_KEY, JSON.stringify(state));
+        state = next; refresh();
+      };
+      q('saveBackup').onclick = () => {
+        const d = new Date(), p2 = n => String(n).padStart(2, '0');
+        const url = URL.createObjectURL(new Blob([toCode()], { type: 'text/plain' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-gastos-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.txt`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast('Salvando em Downloads');
+      };
+      q('openBackup').onclick = () => q('backupFile').click();
+      q('backupFile').onchange = async () => {
+        const file = q('backupFile').files[0];
+        if (!file) return;
+        try { applyCode(await file.text()); showToast('Backup aberto!'); }
+        catch (e) { showToast('Esse arquivo não é um backup.'); }
+        q('backupFile').value = '';
+      };
       q('loadCode').onclick = () => {
         try {
-          const next = fromCode(q('codeBox').value);
-          localStorage.setItem(BACKUP_KEY, JSON.stringify(state));
-          state = next; refresh();
+          applyCode(q('codeBox').value);
           q('codeMsg').textContent = 'Carregado!';
         } catch (e) { q('codeMsg').textContent = 'Não consegui ler esse código.'; }
       };

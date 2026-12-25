@@ -39,8 +39,12 @@
     .x-row{display:flex;gap:8px;flex-wrap:wrap}
     .x-btn{flex:1;min-height:42px;padding:8px 12px;border-radius:14px;border:1px solid rgba(148,163,184,.45);font-weight:600;font-size:14px}
     .x-main{background:#1a73e8;border-color:#1a73e8;color:#fff}
-    #extras summary{margin-top:12px;font-weight:600;cursor:pointer}
-    #extras textarea,.x-text{width:100%;border-radius:12px;border:1px solid rgba(148,163,184,.45);background:transparent;padding:8px;margin:8px 0;font-size:14px}
+    #menuPanel{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(290px,calc(100vw - 32px));border-radius:20px;padding:12px}
+    #menuPanel[hidden]{display:none}
+    .x-col{display:flex;flex-direction:column;gap:8px}
+    .x-col .x-btn{text-align:left}
+    #menuPanel summary{margin-top:12px;font-weight:600;cursor:pointer}
+    #menuPanel textarea,.x-text{width:100%;border-radius:12px;border:1px solid rgba(148,163,184,.45);background:transparent;padding:8px;margin:8px 0;font-size:14px}
     .x-text{flex:1;min-width:0;margin:0}
     #codeMsg{font-size:13px;margin-top:8px}
     .x-step{width:44px;height:40px;border-radius:12px;background:#1a73e8;color:#fff;font-size:22px;font-weight:700;flex-shrink:0}
@@ -56,10 +60,24 @@
         <p class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Meu planejador</p>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Divisão de Gastos Mensais</h1>
       </div>
+      <div id="menuBox" class="relative flex-shrink-0 flex gap-2">
       <button id="themeToggle" type="button" aria-label="Alternar tema claro ou escuro" class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-slate-700 dark:text-slate-200 active:scale-95 transition">
         <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
         <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
       </button>
+      <button id="menuBtn" type="button" aria-label="Mais opções" aria-expanded="false" aria-controls="menuPanel" class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-slate-700 dark:text-slate-200 active:scale-95 transition">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>
+      </button>
+      <div id="menuPanel" hidden class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl">
+      <div class="x-col"><button type="button" id="saveBackup" class="x-btn">💾 Salvar backup</button><button type="button" id="openBackup" class="x-btn">📂 Abrir backup</button></div>
+      <input type="file" id="backupFile" accept=".txt,text/plain" aria-label="Arquivo de backup" hidden>
+      <details><summary>Meu código</summary>
+        <textarea id="codeBox" rows="3" placeholder="Cole seu código aqui"></textarea>
+        <div class="x-row"><button type="button" id="loadCode" class="x-btn x-main">Carregar código</button><button type="button" id="makeCode" class="x-btn">Gerar e copiar</button><button type="button" id="undoCode" class="x-btn">Desfazer</button></div>
+        <p id="codeMsg"></p>
+      </details>
+      </div>
+      </div>
     </header>
 
     <section id="heroCard" class="rounded-3xl p-5 mb-5 shadow-md border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-200">
@@ -82,13 +100,6 @@
 
     <section id="extras" class="x-card">
       <div class="x-row"><button type="button" id="modeBtn" class="x-btn x-main"></button><button type="button" id="layoutBtn" class="x-btn"></button></div>
-      <div class="x-row" style="margin-top:8px"><button type="button" id="saveBackup" class="x-btn">💾 Salvar backup</button><button type="button" id="openBackup" class="x-btn">📂 Abrir backup</button></div>
-      <input type="file" id="backupFile" accept=".txt,text/plain" aria-label="Arquivo de backup" hidden>
-      <details><summary>Meu código</summary>
-        <textarea id="codeBox" rows="3" placeholder="Cole seu código aqui"></textarea>
-        <div class="x-row"><button type="button" id="loadCode" class="x-btn x-main">Carregar código</button><button type="button" id="makeCode" class="x-btn">Gerar e copiar</button><button type="button" id="undoCode" class="x-btn">Desfazer</button></div>
-        <p id="codeMsg"></p>
-      </details>
     </section>
 
     <section class="rounded-3xl p-5 mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -488,12 +499,17 @@
         const manual = () => { q('codeMsg').textContent = 'Copie o código acima.'; };
         navigator.clipboard ? navigator.clipboard.writeText(box.value).then(done, manual) : manual();
       };
+      const toggleMenu = open => { q('menuPanel').hidden = !open; q('menuBtn').setAttribute('aria-expanded', open); };
+      q('menuBtn').onclick = () => toggleMenu(q('menuPanel').hidden);
+      document.addEventListener('click', e => { if (!q('menuBox').contains(e.target)) toggleMenu(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
       const applyCode = code => {
         const next = fromCode(code);
         localStorage.setItem(BACKUP_KEY, JSON.stringify(state));
         state = next; refresh();
       };
       q('saveBackup').onclick = () => {
+        toggleMenu(false);
         const d = new Date(), p2 = n => String(n).padStart(2, '0');
         const url = URL.createObjectURL(new Blob([toCode()], { type: 'text/plain' }));
         const a = document.createElement('a');
@@ -503,7 +519,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 10000);
         showToast('Salvando em Downloads');
       };
-      q('openBackup').onclick = () => q('backupFile').click();
+      q('openBackup').onclick = () => { toggleMenu(false); q('backupFile').click(); };
       q('backupFile').onchange = async () => {
         const file = q('backupFile').files[0];
         if (!file) return;

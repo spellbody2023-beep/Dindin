@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a73e8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Divisão de Gastos Mensais</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+  <link rel="apple-touch-icon" href="data:image/png;base64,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">
+  <meta name="claude:search" content="Planejador de orçamento mensal para celular. Ajusta renda e gastos com sliders, mostra a sobra e o resumo por categoria, com modo claro e escuro.">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        colors: { brandBlue: '#1a73e8', brandGreen: '#34a853', brandYellow: '#fbbc04' }
+      } }
+    };
+  </script>
+  <style>
+    :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--thumb-color, #1a73e8); border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transition: transform 0.12s ease; }
+    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.15); }
+    input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--thumb-color, #1a73e8); border: 3px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.25); transition: transform 0.12s ease; }
+    .accordion-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s ease-out; }
+    .accordion-content.open { grid-template-rows: 1fr; }
+    .accordion-inner { overflow: hidden; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+  <div class="w-full max-w-lg mx-auto px-4 py-5 pb-12">
+    <header class="flex items-center justify-between gap-3 mb-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Meu planejador</p>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Divisão de Gastos Mensais</h1>
+      </div>
+      <button id="themeToggle" type="button" aria-label="Alternar tema claro ou escuro" class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-slate-700 dark:text-slate-200 active:scale-95 transition">
+        <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </header>
+
+    <section id="heroCard" class="rounded-3xl p-5 mb-5 shadow-md border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-200">
+      <div class="flex items-start justify-between gap-2 mb-1">
+        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Sobra mensal (base da reserva)</span>
+        <span id="statusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300">No azul</span>
+      </div>
+      <div id="heroBalance" class="text-4xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 mb-4">R$ 0,00</div>
+      <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3">
+          <span class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">Total de gastos</span>
+          <span id="totalExpenses" class="text-lg font-bold text-slate-900 dark:text-white">R$ 0,00</span>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3">
+          <span class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">Taxa de economia</span>
+          <span id="savingsRate" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">0,0%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-3xl p-5 mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <label for="incomeInput" class="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">Renda total (Salário + Benefícios)</label>
+      <div class="relative flex items-center">
+        <span class="absolute left-4 text-base font-bold text-slate-400 dark:text-slate-500 select-none">R$</span>
+        <input id="incomeInput" type="number" inputmode="decimal" step="10" min="0" class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xl font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="0" />
+      </div>
+    </section>
+
+    <section class="rounded-3xl p-5 mb-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumo por categoria</h2>
+        <span class="text-xs font-medium text-slate-400 dark:text-slate-500">% sobre a renda</span>
+      </div>
+      <div id="summaryBars" class="space-y-4"></div>
+    </section>
+
+    <section class="mb-6">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Ajuste cada item</h2>
+        <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>Salvo automaticamente</span>
+      </div>
+      <div id="categoriesContainer" class="space-y-3.5"></div>
+    </section>
+
+    <div class="flex justify-center mb-6">
+      <button id="resetButton" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+        Zerar valores
+      </button>
+    </div>
+  </div>
+
+  <p class="text-center text-xs text-slate-500 dark:text-slate-400 pb-6">Feito por <a href="https://instagram.com/o.brvnxo" target="_blank" rel="noopener" class="font-semibold text-blue-600 dark:text-blue-400">@o.brvnxo</a> no Instagram</p>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Restaurar valores?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-5 leading-relaxed">Isso vai zerar a renda e todos os gastos.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="cancelReset" type="button" class="py-3 rounded-2xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 active:scale-95 transition">Cancelar</button>
+        <button id="confirmReset" type="button" class="py-3 rounded-2xl text-sm font-semibold bg-blue-600 text-white shadow-sm active:scale-95 transition">Restaurar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">Valores zerados!</div>
+
+  <script>
+    const STORAGE_KEY = 'meu_budget_planner_v1';
+    const THEME_KEY = 'meu_budget_theme_v1';
+    const f = (key, label, value, max, step) => ({ key, label, value, min: 0, max, step });
+    const DEFAULT_DATA = {
+      income: 0,
+      categories: [
+        { key: 'essenciais', label: 'Moradia e Contas', color: '#1a73e8', open: true, fields: [
+          f('aluguel_casa', 'Aluguel, água e internet', 0, 3000, 5),
+          f('celular_internet', 'Celular', 0, 400, 1),
+          f('energia_agua', 'Luz', 0, 500, 1)
+        ] },
+        { key: 'rotina', label: 'Transporte e Alimentação', color: '#34a853', open: true, fields: [
+          f('passagem_liquida', 'Transporte (custo líquido após vale)', 0, 600, 1),
+          f('janta_dias_uteis', 'Janta e café (dias de trabalho)', 0, 1000, 1),
+          f('folgas_almoco_janta', 'Almoço e janta (2 folgas/semana)', 0, 1000, 1)
+        ] },
+        { key: 'pessoal', label: 'Lazer, Compras e Imprevistos', color: '#fbbc04', open: true, fields: [
+          f('lazer_saidas', 'Saídas e rolês', 0, 800, 1),
+          f('game_pass', 'Xbox Game Pass', 0, 200, 0.1),
+          f('youtube', 'YouTube', 0, 100, 0.1),
+          f('spotify_duo', 'Spotify Duo', 0, 100, 0.1),
+          f('jogos_assinaturas', 'Outras assinaturas / jogos', 0, 500, 1),
+          f('imprevistos_cuidados', 'Imprevistos e cuidados pessoais', 0, 600, 1),
+          f('compras_pessoais', 'Roupas e compras avulsas', 0, 1000, 1)
+        ] }
+      ]
+    };
+
+    const currencyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatBRL = v => currencyFormatter.format(Number.isFinite(v) ? v : 0);
+    const formatPercent = v => `${v.toFixed(1).replace('.', ',')}%`;
+    const cloneDefault = () => JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return cloneDefault();
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.income !== 'number' || !Array.isArray(parsed.categories)) return cloneDefault();
+        return parsed;
+      } catch (err) { return cloneDefault(); }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+    }
+    let state = loadState();
+
+    function updateRangeTrack(input, color) {
+      const min = parseFloat(input.min) || 0;
+      const max = parseFloat(input.max) || 100;
+      const val = parseFloat(input.value) || 0;
+      const pct = Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100));
+      const trackBg = document.documentElement.classList.contains('dark') ? '#334155' : '#e2e8f0';
+      input.style.background = `linear-gradient(to right, ${color} ${pct}%, ${trackBg} ${pct}%)`;
+      input.style.setProperty('--thumb-color', color);
+    }
+
+    function updateUI() {
+      const income = Number(state.income) || 0;
+      let totalExpenses = 0;
+      const bars = document.getElementById('summaryBars');
+      bars.innerHTML = '';
+      state.categories.forEach(cat => {
+        const catTotal = cat.fields.reduce((acc, x) => acc + (Number(x.value) || 0), 0);
+        totalExpenses += catTotal;
+        const badge = document.getElementById(`cat-total-${cat.key}`);
+        if (badge) badge.textContent = formatBRL(catTotal);
+        const pct = income > 0 ? (catTotal / income) * 100 : 0;
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-sm mb-1.5">
+            <div class="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
+              <span class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: ${cat.color}"></span>
+              <span class="truncate">${cat.label}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="font-bold text-slate-900 dark:text-white">${formatBRL(catTotal)}</span>
+              <span class="text-xs font-medium text-slate-400 dark:text-slate-500 w-12 text-right">${formatPercent(pct)}</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.max(0, pct))}%; background-color: ${cat.color};"></div>
+          </div>`;
+        bars.appendChild(row);
+      });
+
+      const balance = income - totalExpenses;
+      const rate = income > 0 ? (balance / income) * 100 : 0;
+      const hero = document.getElementById('heroBalance');
+      const status = document.getElementById('statusBadge');
+      const rateEl = document.getElementById('savingsRate');
+      hero.textContent = formatBRL(balance);
+      document.getElementById('totalExpenses').textContent = formatBRL(totalExpenses);
+      rateEl.textContent = formatPercent(rate);
+      if (balance >= 0) {
+        hero.className = 'text-4xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 mb-4';
+        status.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300';
+        status.textContent = 'No azul';
+      } else {
+        hero.className = 'text-4xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400 mb-4';
+        status.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300';
+        status.textContent = 'Déficit';
+      }
+      if (rate > 20) rateEl.className = 'text-lg font-bold text-emerald-600 dark:text-emerald-400';
+      else if (rate < 0) rateEl.className = 'text-lg font-bold text-rose-600 dark:text-rose-400';
+      else rateEl.className = 'text-lg font-bold text-amber-600 dark:text-amber-400';
+      document.querySelectorAll('input[type="range"][data-color]').forEach(el => updateRangeTrack(el, el.dataset.color));
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoriesContainer');
+      container.innerHTML = '';
+      state.categories.forEach((cat, catIdx) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden';
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'w-full flex items-center justify-between gap-3 px-5 py-4 text-left active:bg-slate-50 dark:active:bg-slate-800/60 transition';
+        headerBtn.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-3.5 h-3.5 rounded-full flex-shrink-0" style="background-color: ${cat.color}"></span>
+            <span class="text-base font-bold text-slate-900 dark:text-white truncate">${cat.label}</span>
+          </div>
+          <div class="flex items-center gap-2.5 flex-shrink-0">
+            <span id="cat-total-${cat.key}" class="text-sm font-bold text-slate-700 dark:text-slate-200">R$ 0,00</span>
+            <svg id="chevron-${cat.key}" class="w-5 h-5 text-slate-400 transition-transform duration-200 ${cat.open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+          </div>`;
+        const wrapper = document.createElement('div');
+        wrapper.className = `accordion-content ${cat.open ? 'open' : ''}`;
+        const inner = document.createElement('div');
+        inner.className = 'accordion-inner';
+        const box = document.createElement('div');
+        box.className = 'px-5 pb-5 pt-1 space-y-5 border-t border-slate-100 dark:border-slate-800';
+
+        cat.fields.forEach((field, fieldIdx) => {
+          const row = document.createElement('div');
+          row.className = 'pt-3';
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-3 mb-2.5">
+              <label for="num-${field.key}" class="text-sm font-medium text-slate-700 dark:text-slate-300 leading-snug"></label>
+              <div class="relative flex items-center flex-shrink-0 w-28">
+                <span class="absolute left-2.5 text-xs font-semibold text-slate-400 dark:text-slate-500 select-none">R$</span>
+                <input type="number" id="num-${field.key}" inputmode="decimal" class="w-full pl-8 pr-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+              </div>
+            </div>
+            <input type="range" id="range-${field.key}">
+            <div class="flex justify-between text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1.5"><span>${formatBRL(field.min)}</span><span>${formatBRL(field.max)}</span></div>`;
+          row.querySelector('label').textContent = field.label;
+          const num = row.querySelector('input[type="number"]');
+          num.min = field.min; num.step = field.step; num.value = field.value;
+          const range = row.querySelector('input[type="range"]');
+          range.min = field.min; range.max = field.max; range.step = field.step;
+          range.value = Math.min(field.max, field.value);
+          range.dataset.color = cat.color;
+          const sync = val => {
+            state.categories[catIdx].fields[fieldIdx].value = val;
+            updateRangeTrack(range, cat.color);
+            saveState();
+            updateUI();
+          };
+          range.addEventListener('input', () => {
+            const val = parseFloat(range.value) || 0;
+            num.value = val;
+            sync(val);
+          });
+          num.addEventListener('input', () => {
+            let val = parseFloat(num.value);
+            if (isNaN(val) || val < 0) val = 0;
+            range.value = Math.min(field.max, val);
+            sync(val);
+          });
+          box.appendChild(row);
+          updateRangeTrack(range, cat.color);
+        });
+
+        inner.appendChild(box);
+        wrapper.appendChild(inner);
+        headerBtn.addEventListener('click', () => {
+          const c = state.categories[catIdx];
+          c.open = !c.open;
+          wrapper.classList.toggle('open', c.open);
+          const chev = document.getElementById(`chevron-${cat.key}`);
+          if (chev) chev.classList.toggle('rotate-180', c.open);
+          saveState();
+        });
+        card.appendChild(headerBtn);
+        card.appendChild(wrapper);
+        container.appendChild(card);
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.replace('opacity-0', 'opacity-100');
+      setTimeout(() => toast.classList.replace('opacity-100', 'opacity-0'), 2200);
+    }
+
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch (err) {}
+      const root = document.documentElement;
+      if (saved === 'dark') root.classList.add('dark');
+      else if (saved === 'light') root.classList.remove('dark');
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = root.classList.toggle('dark');
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (err) {}
+        updateUI();
+      });
+    }
+
+    function init() {
+      initTheme();
+      const incomeInput = document.getElementById('incomeInput');
+      incomeInput.value = state.income;
+      incomeInput.addEventListener('input', () => {
+        let val = parseFloat(incomeInput.value);
+        if (isNaN(val) || val < 0) val = 0;
+        state.income = val;
+        saveState();
+        updateUI();
+      });
+      renderCategories();
+      updateUI();
+      const modal = document.getElementById('confirmModal');
+      const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('resetButton').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+      document.getElementById('cancelReset').addEventListener('click', closeModal);
+      document.getElementById('confirmReset').addEventListener('click', () => {
+        state = cloneDefault();
+        saveState();
+        incomeInput.value = state.income;
+        renderCategories();
+        updateUI();
+        closeModal();
+        showToast('Valores zerados!');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

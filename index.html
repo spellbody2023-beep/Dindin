@@ -71,7 +71,7 @@
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>
       </button>
       <div id="menuPanel" hidden class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl">
-      <div class="x-col"><button type="button" id="saveBackup" class="x-btn">💾 Salvar backup</button><button type="button" id="openBackup" class="x-btn">📂 Abrir backup</button></div>
+      <div class="x-col"><button type="button" id="modeBtn" class="x-btn x-main"></button><button type="button" id="layoutBtn" class="x-btn"></button><button type="button" id="saveBackup" class="x-btn">💾 Salvar backup</button><button type="button" id="openBackup" class="x-btn">📂 Abrir backup</button></div>
       <input type="file" id="backupFile" accept=".txt,text/plain" aria-label="Arquivo de backup" hidden>
       <details><summary>Frase secreta</summary>
         <div class="x-tools"><input id="phrase" type="password" class="x-text" placeholder="Digite sua frase" aria-label="Frase secreta" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" id="showPhrase" class="x-btn" style="flex:0" aria-label="Mostrar ou esconder a frase">👁️</button></div>
@@ -104,10 +104,6 @@
           <span id="savingsRate" class="text-lg font-bold text-emerald-600 dark:text-emerald-400">0,0%</span>
         </div>
       </div>
-    </section>
-
-    <section id="extras" class="x-card">
-      <div class="x-row"><button type="button" id="modeBtn" class="x-btn x-main"></button><button type="button" id="layoutBtn" class="x-btn"></button></div>
     </section>
 
     <section class="rounded-3xl p-5 mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
@@ -421,7 +417,7 @@
       q('incomeInput').value = state.income;
       q('incomeInput').readOnly = !editing;
       q('modeBtn').textContent = editing ? '✅ Concluir edição' : '✏️ Editar';
-      q('layoutBtn').textContent = prefs.layout === 'slider' ? 'Usar botões − +' : 'Usar barra deslizante';
+      q('layoutBtn').textContent = prefs.layout === 'slider' ? '🔢 Usar botões − +' : '🎚️ Usar barra deslizante';
 
       [...q('categoriesContainer').children].forEach((card, ci) => {
         const cat = state.categories[ci];
@@ -512,8 +508,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      q('modeBtn').onclick = () => { editing = !editing; renderCategories(); updateUI(); };
+      q('modeBtn').onclick = () => { toggleMenu(false); editing = !editing; renderCategories(); updateUI(); };
       q('layoutBtn').onclick = () => {
+        toggleMenu(false);
         prefs.layout = prefs.layout === 'slider' ? 'buttons' : 'slider';
         try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
         renderCategories(); updateUI();

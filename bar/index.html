@@ -40,6 +40,10 @@ li .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
 .qty{width:60px;height:46px;flex:none;border:1px solid var(--line);border-radius:12px;background:transparent;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .edit{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 12px}
 .del{color:var(--bad)}
+h2{font-size:13px;letter-spacing:.04em;color:var(--sub);margin:18px 4px 8px}
+.info{display:grid;gap:10px;padding:14px 16px}
+.info label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--sub)}
+.info input{height:46px;width:100%;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 12px;color:var(--txt);font-weight:500;font-size:16px}
 .foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0}
 .send{width:100%;min-height:54px;background:#15803d;border-color:#15803d;color:#fff;font-size:17px}
 .credit{display:flex;justify-content:center;gap:6px;font-size:12px;color:var(--sub)}
@@ -60,16 +64,32 @@ li .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
 <script>
 const KEY = 'contagem_bar_v1';
 const cat = (name, items) => ({ name, items: items.map(n => ({ n, q: 0 })) });
+// Páginas de contagem completa: têm grupos, "conferido por" e mandam também o que está zerado
+const SHEET = { 'Picolés': { title: 'Contagem Picolé', place: 'Bar de Praia DIA', groups: {
+  '100% FRUTA': ['Coco', 'Coco Zero', 'Uva', 'Limão', 'Morango'],
+  'PREMIUM': ['Choconut', 'Paletito', 'Snack'],
+  'REAL': ['Leitinho c/Cookies', 'Frutas vermelhas', 'Bombom italiano', 'Bombom'],
+  'INFANTIL': ['Monster', 'Moranguito']
+} } };
 const base = () => [
   cat('Frutas', ['Limão', 'Laranja', 'Abacaxi', 'Morango', 'Maracujá', 'Coco']),
   cat('Cervejas', ['Cerveja lata', 'Cerveja long neck', 'Cerveja 600 ml']),
   cat('Bebidas', ['Água sem gás', 'Água com gás', 'Coca-Cola', 'Coca Zero', 'Guaraná', 'Guaraná Zero', 'Mate normal', 'Mate limão', 'Mate pêssego']),
-  cat('Picolés', ['Limão', 'Coco', 'Uva', 'Morango', 'Chocolate'])
+  cat('Picolés', [])
 ];
 let data = base(), editing = false, undo = null, timer;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.every(c => c.name && Array.isArray(c.items))) data = s; } catch (e) {}
 // Quem já usava a primeira versão ganha a página nova sem perder a contagem
 if (!data.some(c => c.name === 'Picolés')) data.push(base()[3]);
+data.forEach(c => {
+  const sheet = SHEET[c.name];
+  if (!sheet || c.items.some(i => i.g)) return;
+  const old = c.items;
+  c.items = Object.entries(sheet.groups).flatMap(([g, names]) => names.map(n => ({ g, n, q: (old.find(i => i.n === n) || { q: 0 }).q })));
+  // Sabor que a pessoa mesma pôs na versão anterior não se perde
+  old.filter(i => !c.items.some(x => x.n === i.n) && (i.q > 0 || i.n !== 'Chocolate')).forEach(i => c.items.push({ g: 'OUTROS', n: i.n, q: i.q }));
+});
+const groupsOf = c => [...new Set([...Object.keys((SHEET[c.name] || { groups: {} }).groups), ...c.items.map(i => i.g || '')])];
 const page = () => data[Number(location.hash.slice(2)) - 1];
 const $ = id => document.getElementById(id);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
@@ -103,37 +123,53 @@ function render() {
   $('edit').textContent = editing ? 'Concluir' : 'Editar';
   $('edit').classList.toggle('main', editing);
   $('zero').textContent = 'Zerar ' + c.name.toLowerCase();
-  const card = el('section', 'card'), ul = el('ul');
-  c.items.forEach((it, k) => {
-    const li = el('li');
-    if (editing) {
-      const name = el('input', 'edit'); name.value = it.n; name.maxLength = 40; name.setAttribute('aria-label', 'Nome do item');
-      name.onchange = () => { it.n = name.value.trim() || it.n; name.value = it.n; save(); };
-      const del = el('button', 'btn del', 'Apagar'); del.setAttribute('aria-label', 'Apagar ' + it.n);
-      del.onclick = () => change('Item apagado', () => c.items.splice(k, 1));
-      li.append(name, del);
-    } else {
-      const qty = el('input', 'qty'); qty.inputMode = 'decimal'; qty.value = show(it.q); qty.setAttribute('aria-label', 'Quantidade de ' + it.n);
-      const set = v => { it.q = fix(v); save(); };
-      qty.onfocus = () => qty.select();
-      qty.oninput = () => set(qty.value.replace(',', '.'));
-      qty.onblur = () => { qty.value = show(it.q); };
-      const less = el('button', 'step less', '−'), more = el('button', 'step', '+');
-      less.setAttribute('aria-label', 'Tirar 1 de ' + it.n); more.setAttribute('aria-label', 'Somar 1 em ' + it.n);
-      less.onclick = () => { set(it.q - 1); qty.value = show(it.q); };
-      more.onclick = () => { set(it.q + 1); qty.value = show(it.q); };
-      li.append(el('span', 'name', it.n), less, qty, more);
-    }
-    ul.append(li);
-  });
-  if (editing) {
-    const li = el('li'), name = el('input', 'edit'), add = el('button', 'btn main', 'Adicionar');
-    name.placeholder = 'Novo item'; name.maxLength = 40; name.setAttribute('aria-label', 'Novo item em ' + c.name);
-    add.onclick = () => { const n = name.value.trim(); if (!n) return name.focus(); c.items.push({ n, q: 0 }); save(); render(); };
-    name.onkeydown = e => { if (e.key === 'Enter') add.click(); };
-    li.append(name, add); ul.append(li);
+  const out = [], sheet = SHEET[c.name];
+  if (sheet && !editing) {
+    const info = el('section', 'card info');
+    [['by', 'Conferido por', ''], ['place', 'Local e turno', sheet.place]].forEach(([key, label, def]) => {
+      const box = el('label', '', label), inp = el('input'); inp.id = key; inp.maxLength = 40; inp.value = c[key] === undefined ? def : c[key];
+      inp.oninput = () => { c[key] = inp.value; save(); };
+      box.append(inp); info.append(box);
+    });
+    out.push(info);
   }
-  card.append(ul); $('list').replaceChildren(card);
+  (sheet || c.items.length ? groupsOf(c) : ['']).forEach(g => {
+    const card = el('section', 'card'), ul = el('ul');
+    c.items.forEach((it, k) => { if ((it.g || '') === g) ul.append(row(c, it, k)); });
+    if (editing) {
+      const li = el('li'), name = el('input', 'edit'), add = el('button', 'btn main', 'Adicionar');
+      name.placeholder = 'Novo item'; name.maxLength = 40; name.setAttribute('aria-label', 'Novo item em ' + (g || c.name));
+      add.onclick = () => { const n = name.value.trim(); if (!n) return name.focus(); c.items.push(g ? { g, n, q: 0 } : { n, q: 0 }); save(); render(); };
+      name.onkeydown = e => { if (e.key === 'Enter') add.click(); };
+      li.append(name, add); ul.append(li);
+    }
+    if (!ul.children.length) return;
+    if (g) out.push(el('h2', '', g));
+    card.append(ul); out.push(card);
+  });
+  $('list').replaceChildren(...out);
+}
+function row(c, it, k) {
+  const li = el('li');
+  if (editing) {
+    const name = el('input', 'edit'); name.value = it.n; name.maxLength = 40; name.setAttribute('aria-label', 'Nome do item');
+    name.onchange = () => { it.n = name.value.trim() || it.n; name.value = it.n; save(); };
+    const del = el('button', 'btn del', 'Apagar'); del.setAttribute('aria-label', 'Apagar ' + it.n);
+    del.onclick = () => change('Item apagado', () => c.items.splice(k, 1));
+    li.append(name, del);
+    return li;
+  }
+  const qty = el('input', 'qty'); qty.inputMode = 'decimal'; qty.value = show(it.q); qty.setAttribute('aria-label', 'Quantidade de ' + it.n);
+  const set = v => { it.q = fix(v); save(); };
+  qty.onfocus = () => qty.select();
+  qty.oninput = () => set(qty.value.replace(',', '.'));
+  qty.onblur = () => { qty.value = show(it.q); };
+  const less = el('button', 'step less', '−'), more = el('button', 'step', '+');
+  less.setAttribute('aria-label', 'Tirar 1 de ' + it.n); more.setAttribute('aria-label', 'Somar 1 em ' + it.n);
+  less.onclick = () => { set(it.q - 1); qty.value = show(it.q); };
+  more.onclick = () => { set(it.q + 1); qty.value = show(it.q); };
+  li.append(el('span', 'name', it.n), less, qty, more);
+  return li;
 }
 const ICON = { Frutas: '🍋', Cervejas: '🍺', Bebidas: '🥤', 'Picolés': '🍦' };
 // No WhatsApp, *texto* vira negrito; por isso os símbolos de formatação saem dos nomes
@@ -141,12 +177,20 @@ const plain = t => t.replace(/[*_~`]/g, '').trim();
 function message(c) {
   const items = c.items.filter(i => i.q > 0);
   if (!items.length) return '';
-  return (ICON[c.name] || '📋') + ' *REQUERIMENTO DE ' + plain(c.name).toUpperCase() + '*\n📅 ' + new Date().toLocaleDateString('pt-BR') +
+  const today = new Date().toLocaleDateString('pt-BR'), sheet = SHEET[c.name];
+  if (sheet) {
+    const place = plain(c.place === undefined ? sheet.place : c.place);
+    return ['*' + sheet.title + '*', 'CONFERIDO POR: *' + plain(c.by || '').toUpperCase() + '*', 'DATA: ' + today, place && '*' + place + '*',
+      groupsOf(c).map(g => [g, c.items.filter(i => (i.g || '') === g)]).filter(([, l]) => l.length)
+        .map(([g, l]) => '*' + g + '*\n' + l.map(i => plain(i.n) + ' ' + show(i.q)).join('\n')).join('\n\n')].filter(Boolean).join('\n\n');
+  }
+  return (ICON[c.name] || '📋') + ' *REQUERIMENTO DE ' + plain(c.name).toUpperCase() + '*\n📅 ' + today +
     '\n\n' + items.map(i => '▪️ ' + plain(i.n) + ': *' + show(i.q) + '*').join('\n');
 }
 $('send').onclick = () => {
   const text = message(page());
   if (!text) return toast('Conte algum item antes de enviar');
+  if (SHEET[page().name] && !(page().by || '').trim()) { toast('Preencha quem conferiu'); return $('by').focus(); }
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
 };
 $('back').onclick = () => { location.hash = ''; };

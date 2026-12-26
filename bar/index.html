@@ -22,12 +22,17 @@ h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
 .btn{white-space:nowrap;min-height:44px;padding:8px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.main{background:var(--main);border-color:var(--main);color:var(--on)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-bottom:14px;overflow:hidden}
-.head{width:100%;display:flex;align-items:center;gap:10px;padding:16px;border:0;background:none;text-align:left}
-.head b{flex:1;font-size:17px}
-.head span{font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
-.head i{width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
-.head[aria-expanded=true] i{transform:rotate(225deg);margin:4px 4px 0}
-ul{list-style:none;margin:0;padding:0 16px 10px}
+.go{width:100%;min-height:76px;display:flex;align-items:center;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);margin-bottom:12px;text-align:left}
+.go b{display:block;font-size:19px}
+.go small{color:var(--sub);font-size:14px}
+.go div{flex:1;min-width:0}
+.go::after{content:"";width:10px;height:10px;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
+.title{display:flex;align-items:center;gap:10px;min-width:0}
+.back{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.back::before{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg);margin-left:4px}
+[hidden]{display:none!important}
+ul{list-style:none;margin:0;padding:4px 16px}
+li:first-child{border-top:0!important}
 li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 li .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
 .step{width:46px;height:46px;flex:none;border:0;border-radius:14px;background:var(--main);color:var(--on);font-size:24px;font-weight:700;line-height:1}
@@ -35,7 +40,8 @@ li .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
 .qty{width:60px;height:46px;flex:none;border:1px solid var(--line);border-radius:12px;background:transparent;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .edit{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 12px}
 .del{color:var(--bad)}
-.foot{display:flex;justify-content:center;margin:20px 0}
+.foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0}
+.send{width:100%;min-height:54px;background:#15803d;border-color:#15803d;color:#fff;font-size:17px}
 .credit{display:flex;justify-content:center;gap:6px;font-size:12px;color:var(--sub)}
 .credit a{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--main);text-decoration:none}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--txt);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap}
@@ -45,22 +51,26 @@ li .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Contagem do Bar</h1><button type="button" class="btn" id="edit"></button></header>
+  <header><div class="title"><button type="button" class="back" id="back" aria-label="Voltar"></button><h1 id="title" tabindex="-1" style="outline:0"></h1></div><button type="button" class="btn" id="edit"></button></header>
   <main id="list"></main>
-  <div class="foot"><button type="button" class="btn" id="zero">Zerar contagem</button></div>
+  <div class="foot"><button type="button" class="btn send" id="send">Enviar no WhatsApp</button><button type="button" class="btn" id="zero"></button></div>
   <p class="credit">Feito por <a href="https://instagram.com/o.brvnxo" target="_blank" rel="noopener" aria-label="@o.brvnxo no Instagram"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>@o.brvnxo</a></p>
 </div>
 <div id="toast" role="status" hidden><span></span><button type="button">Desfazer</button></div>
 <script>
 const KEY = 'contagem_bar_v1';
-const cat = (name, items) => ({ name, open: true, items: items.map(n => ({ n, q: 0 })) });
+const cat = (name, items) => ({ name, items: items.map(n => ({ n, q: 0 })) });
 const base = () => [
   cat('Frutas', ['Limão', 'Laranja', 'Abacaxi', 'Morango', 'Maracujá', 'Coco']),
   cat('Cervejas', ['Cerveja lata', 'Cerveja long neck', 'Cerveja 600 ml']),
-  cat('Bebidas', ['Água sem gás', 'Água com gás', 'Coca-Cola', 'Coca Zero', 'Guaraná', 'Guaraná Zero', 'Mate normal', 'Mate limão', 'Mate pêssego'])
+  cat('Bebidas', ['Água sem gás', 'Água com gás', 'Coca-Cola', 'Coca Zero', 'Guaraná', 'Guaraná Zero', 'Mate normal', 'Mate limão', 'Mate pêssego']),
+  cat('Picolés', ['Limão', 'Coco', 'Uva', 'Morango', 'Chocolate'])
 ];
 let data = base(), editing = false, undo = null, timer;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.every(c => c.name && Array.isArray(c.items))) data = s; } catch (e) {}
+// Quem já usava a primeira versão ganha a página nova sem perder a contagem
+if (!data.some(c => c.name === 'Picolés')) data.push(base()[3]);
+const page = () => data[Number(location.hash.slice(2)) - 1];
 const $ = id => document.getElementById(id);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
 const fix = v => Math.round(Math.max(0, Number(v) || 0) * 100) / 100;
@@ -68,7 +78,7 @@ const show = v => String(v).replace('.', ',');
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; if (tag === 'button') x.type = 'button'; return x; };
 function toast(msg, back) {
   const t = $('toast'); t.firstElementChild.textContent = msg;
-  undo = back; t.hidden = false; clearTimeout(timer);
+  undo = back; t.lastElementChild.hidden = !back; t.hidden = false; clearTimeout(timer);
   timer = setTimeout(() => { t.hidden = true; }, 7000);
 }
 function change(msg, fn) {
@@ -77,49 +87,72 @@ function change(msg, fn) {
   toast(msg, () => { data = JSON.parse(old); save(); render(); });
 }
 function render() {
+  const c = page();
+  $('title').textContent = c ? c.name : 'Contagem do Bar';
+  $('back').hidden = $('edit').hidden = !c;
+  $('zero').hidden = $('send').hidden = !c || editing;
+  if (!c) {
+    $('list').replaceChildren(...data.map((d, k) => {
+      const go = el('button', 'go'), box = el('div'), n = d.items.filter(i => i.q > 0).length;
+      box.append(el('b', '', d.name), el('small', '', n ? n + (n > 1 ? ' itens contados' : ' item contado') : 'Nada contado'));
+      go.append(box); go.onclick = () => { location.hash = 'p' + (k + 1); };
+      return go;
+    }));
+    return;
+  }
   $('edit').textContent = editing ? 'Concluir' : 'Editar';
   $('edit').classList.toggle('main', editing);
-  $('zero').hidden = editing;
-  $('list').replaceChildren(...data.map(c => {
-    const card = el('section', 'card'), head = el('button', 'head'), sum = el('span'), ul = el('ul');
-    const total = () => { sum.textContent = show(fix(c.items.reduce((a, i) => a + i.q, 0))); };
-    head.append(el('b', '', c.name), sum, el('i')); total();
-    head.setAttribute('aria-expanded', c.open); ul.hidden = !c.open;
-    head.onclick = () => { c.open = !c.open; head.setAttribute('aria-expanded', c.open); ul.hidden = !c.open; save(); };
-    c.items.forEach((it, k) => {
-      const li = el('li');
-      if (editing) {
-        const name = el('input', 'edit'); name.value = it.n; name.maxLength = 40; name.setAttribute('aria-label', 'Nome do item');
-        name.onchange = () => { it.n = name.value.trim() || it.n; name.value = it.n; save(); };
-        const del = el('button', 'btn del', 'Apagar'); del.setAttribute('aria-label', 'Apagar ' + it.n);
-        del.onclick = () => change('Item apagado', () => c.items.splice(k, 1));
-        li.append(name, del);
-      } else {
-        const qty = el('input', 'qty'); qty.inputMode = 'decimal'; qty.value = show(it.q); qty.setAttribute('aria-label', 'Quantidade de ' + it.n);
-        const set = v => { it.q = fix(v); save(); total(); };
-        qty.onfocus = () => qty.select();
-        qty.oninput = () => set(qty.value.replace(',', '.'));
-        qty.onblur = () => { qty.value = show(it.q); };
-        const less = el('button', 'step less', '−'), more = el('button', 'step', '+');
-        less.setAttribute('aria-label', 'Tirar 1 de ' + it.n); more.setAttribute('aria-label', 'Somar 1 em ' + it.n);
-        less.onclick = () => { set(it.q - 1); qty.value = show(it.q); };
-        more.onclick = () => { set(it.q + 1); qty.value = show(it.q); };
-        li.append(el('span', 'name', it.n), less, qty, more);
-      }
-      ul.append(li);
-    });
+  $('zero').textContent = 'Zerar ' + c.name.toLowerCase();
+  const card = el('section', 'card'), ul = el('ul');
+  c.items.forEach((it, k) => {
+    const li = el('li');
     if (editing) {
-      const li = el('li'), name = el('input', 'edit'), add = el('button', 'btn main', 'Adicionar');
-      name.placeholder = 'Novo item'; name.maxLength = 40; name.setAttribute('aria-label', 'Novo item em ' + c.name);
-      add.onclick = () => { const n = name.value.trim(); if (!n) return name.focus(); c.items.push({ n, q: 0 }); save(); render(); };
-      name.onkeydown = e => { if (e.key === 'Enter') add.click(); };
-      li.append(name, add); ul.append(li);
+      const name = el('input', 'edit'); name.value = it.n; name.maxLength = 40; name.setAttribute('aria-label', 'Nome do item');
+      name.onchange = () => { it.n = name.value.trim() || it.n; name.value = it.n; save(); };
+      const del = el('button', 'btn del', 'Apagar'); del.setAttribute('aria-label', 'Apagar ' + it.n);
+      del.onclick = () => change('Item apagado', () => c.items.splice(k, 1));
+      li.append(name, del);
+    } else {
+      const qty = el('input', 'qty'); qty.inputMode = 'decimal'; qty.value = show(it.q); qty.setAttribute('aria-label', 'Quantidade de ' + it.n);
+      const set = v => { it.q = fix(v); save(); };
+      qty.onfocus = () => qty.select();
+      qty.oninput = () => set(qty.value.replace(',', '.'));
+      qty.onblur = () => { qty.value = show(it.q); };
+      const less = el('button', 'step less', '−'), more = el('button', 'step', '+');
+      less.setAttribute('aria-label', 'Tirar 1 de ' + it.n); more.setAttribute('aria-label', 'Somar 1 em ' + it.n);
+      less.onclick = () => { set(it.q - 1); qty.value = show(it.q); };
+      more.onclick = () => { set(it.q + 1); qty.value = show(it.q); };
+      li.append(el('span', 'name', it.n), less, qty, more);
     }
-    card.append(head, ul); return card;
-  }));
+    ul.append(li);
+  });
+  if (editing) {
+    const li = el('li'), name = el('input', 'edit'), add = el('button', 'btn main', 'Adicionar');
+    name.placeholder = 'Novo item'; name.maxLength = 40; name.setAttribute('aria-label', 'Novo item em ' + c.name);
+    add.onclick = () => { const n = name.value.trim(); if (!n) return name.focus(); c.items.push({ n, q: 0 }); save(); render(); };
+    name.onkeydown = e => { if (e.key === 'Enter') add.click(); };
+    li.append(name, add); ul.append(li);
+  }
+  card.append(ul); $('list').replaceChildren(card);
 }
+const ICON = { Frutas: '🍋', Cervejas: '🍺', Bebidas: '🥤', 'Picolés': '🍦' };
+// No WhatsApp, *texto* vira negrito; por isso os símbolos de formatação saem dos nomes
+const plain = t => t.replace(/[*_~`]/g, '').trim();
+function message(c) {
+  const items = c.items.filter(i => i.q > 0);
+  if (!items.length) return '';
+  return (ICON[c.name] || '📋') + ' *REQUERIMENTO DE ' + plain(c.name).toUpperCase() + '*\n📅 ' + new Date().toLocaleDateString('pt-BR') +
+    '\n\n' + items.map(i => '▪️ ' + plain(i.n) + ': *' + show(i.q) + '*').join('\n');
+}
+$('send').onclick = () => {
+  const text = message(page());
+  if (!text) return toast('Conte algum item antes de enviar');
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+};
+$('back').onclick = () => { location.hash = ''; };
+addEventListener('hashchange', () => { editing = false; $('toast').hidden = true; render(); scrollTo(0, 0); $('title').focus(); });
 $('edit').onclick = () => { editing = !editing; render(); };
-$('zero').onclick = () => change('Contagem zerada', () => data.forEach(c => c.items.forEach(i => { i.q = 0; })));
+$('zero').onclick = () => change('Página zerada', () => page().items.forEach(i => { i.q = 0; }));
 $('toast').lastElementChild.onclick = () => { if (undo) undo(); undo = null; $('toast').hidden = true; };
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
